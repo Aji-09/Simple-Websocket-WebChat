@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Web Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+        html {
+
+            scroll-behavior: smooth;
+        }
+
+        #chats {
+            width: 60vw;
+            height: 30vh;
+            border: 1px solid black;
+            margin-bottom: 10px;
+            overflow: auto;
+            
+        }
+    </style>
+</head>
+
+<body>
+    <span>Chats: </span>
+    <div id="chats"></div>
+    <input type="text" id="msg">
+    <button id="send">Send</button>
+
+    <script>
+
+        ws = new WebSocket("wss://2bd8455b9d7c.ngrok-free.app")
+
+        ws.onmessage = (event) => {
+
+            const chat_box = document.querySelector('#chats')
+
+            let msg = document.createElement("p")
+            msg.textContent = event.data    
+            chat_box.appendChild(msg)
+        }
+
+        const msg_input = document.querySelector('#msg')
+        function send_message() {
+            const end_btn = document.querySelector('#send')
+
+            const message = msg_input.value.trim()
+
+            if (message) {
+
+                ws.send(message)
+                msg_input.value = ""
+            }
+        }
+
+        msg_input.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                send_message()
+            }
+        })
+        document.querySelector('#send').addEventListener("click", send_message)
+        document.querySelector("#send").addEventListener('mousedown', (event) => {
+  // This prevents the button from taking focus away from the input
+  event.preventDefault();
+});
+    </script>
+</body>
+
+</html>
